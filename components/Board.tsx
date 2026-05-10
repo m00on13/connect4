@@ -34,7 +34,7 @@ export default function Board() {
 
       const dropRow = getDropRow(board, col);
       setDropping({ row: dropRow, col });
-      setTimeout(() => setDropping(null), 400);
+      setTimeout(() => setDropping(null), 600);
 
       setBoard(newBoard);
 
@@ -142,6 +142,7 @@ export default function Board() {
                       isWinCell ? styles.winCell : ""
                     }`}
                     data-player={cell !== 0 ? cell : undefined}
+                    style={isDropping ? ({ "--row": rowIdx } as React.CSSProperties) : undefined}
                   />
                 </div>
               );
