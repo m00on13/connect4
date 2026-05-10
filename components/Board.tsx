@@ -24,6 +24,7 @@ export default function Board() {
   } | null>(null);
   const [isDraw, setIsDraw] = useState(false);
   const [dropping, setDropping] = useState<{ row: number; col: number } | null>(null);
+  const [scores, setScores] = useState<{ 1: number; 2: number }>({ 1: 0, 2: 0 });
 
   const handleDrop = useCallback(
     (col: number) => {
@@ -37,13 +38,16 @@ export default function Board() {
       setTimeout(() => setDropping(null), 600);
 
       setBoard(newBoard);
-
       const result = checkWinner(newBoard);
       if (result) {
         setWinState({
           winner: result.winner,
           cells: new Set(result.cells.map(([r, c]) => `${r},${c}`)),
         });
+        setScores((prev) => ({
+          ...prev,
+          [result.winner]: prev[result.winner] + 1,
+        }));
         return;
       }
 
@@ -64,6 +68,10 @@ export default function Board() {
     setIsDraw(false);
     setHoverCol(null);
     setDropping(null);
+  };
+
+  const getPieceCount = (player: Player) => {
+    return board.flat().filter((cell) => cell === player).length;
   };
 
   return (
@@ -93,61 +101,86 @@ export default function Board() {
         )}
       </div>
 
-      {/* Hover indicator row */}
-      <div className={styles.hoverRow}>
-        {Array.from({ length: COLS }, (_, col) => (
-          <div key={col} className={styles.hoverCell}>
-            {hoverCol === col && !winState && !isDraw ? (
-              <div className={styles.indicator} data-player={currentPlayer} />
-            ) : null}
+      <div className={styles.gameLayout}>
+        {/* Left Sidebar - Player 1 */}
+        <div className={styles.sidebar} data-player="1" data-active={currentPlayer === 1}>
+          <div className={styles.metricCard}>
+            <div className={styles.metricLabel}>Player 1</div>
+            <div className={styles.metricValue}>{scores[1]}</div>
+            <div className={styles.metricSub}>Wins</div>
           </div>
-        ))}
-      </div>
-
-      {/* Board */}
-      <div
-        className={styles.board}
-        onMouseLeave={() => setHoverCol(null)}
-      >
-        {/* Column click zones */}
-        <div className={styles.colZones}>
-          {Array.from({ length: COLS }, (_, col) => (
-            <div
-              key={col}
-              className={styles.colZone}
-              onMouseEnter={() => setHoverCol(col)}
-              onClick={() => handleDrop(col)}
-            />
-          ))}
+          <div className={styles.metricCard}>
+            <div className={styles.metricValue}>{getPieceCount(1)}</div>
+            <div className={styles.metricSub}>Moves</div>
+          </div>
         </div>
 
-        {/* Grid */}
-        <div className={styles.grid}>
-          {board.map((row, rowIdx) =>
-            row.map((cell, colIdx) => {
-              const isWinCell = winState?.cells.has(`${rowIdx},${colIdx}`);
-              const isDropping =
-                dropping?.row === rowIdx && dropping?.col === colIdx;
-              const isHovered = hoverCol === colIdx && !winState && !isDraw;
+        {/* Board Area */}
+        <div className={styles.boardArea}>
+          {/* Hover indicator row */}
+          <div className={styles.hoverRow}>
+            {Array.from({ length: COLS }, (_, col) => (
+              <div key={col} className={styles.hoverCell}>
+                {hoverCol === col && !winState && !isDraw ? (
+                  <div className={styles.indicator} data-player={currentPlayer} />
+                ) : null}
+              </div>
+            ))}
+          </div>
 
-              return (
+          {/* Board */}
+          <div className={styles.board} onMouseLeave={() => setHoverCol(null)}>
+            {/* Column click zones */}
+            <div className={styles.colZones}>
+              {Array.from({ length: COLS }, (_, col) => (
                 <div
-                  key={`${rowIdx}-${colIdx}`}
-                  className={`${styles.cell} ${isHovered ? styles.cellHovered : ""}`}
-                >
-                  <div
-                    className={`${styles.hole} ${
-                      cell !== 0 ? styles.filled : ""
-                    } ${isDropping ? styles.dropping : ""} ${
-                      isWinCell ? styles.winCell : ""
-                    }`}
-                    data-player={cell !== 0 ? cell : undefined}
-                    style={isDropping ? ({ "--row": rowIdx } as React.CSSProperties) : undefined}
-                  />
-                </div>
-              );
-            })
-          )}
+                  key={col}
+                  className={styles.colZone}
+                  onMouseEnter={() => setHoverCol(col)}
+                  onClick={() => handleDrop(col)}
+                />
+              ))}
+            </div>
+
+            {/* Grid */}
+            <div className={styles.grid}>
+              {board.map((row, rowIdx) =>
+                row.map((cell, colIdx) => {
+                  const isWinCell = winState?.cells.has(`${rowIdx},${colIdx}`);
+                  const isDropping = dropping?.row === rowIdx && dropping?.col === colIdx;
+                  const isHovered = hoverCol === colIdx && !winState && !isDraw;
+
+                  return (
+                    <div
+                      key={`${rowIdx}-${colIdx}`}
+                      className={`${styles.cell} ${isHovered ? styles.cellHovered : ""}`}
+                    >
+                      <div
+                        className={`${styles.hole} ${cell !== 0 ? styles.filled : ""} ${
+                          isDropping ? styles.dropping : ""
+                        } ${isWinCell ? styles.winCell : ""}`}
+                        data-player={cell !== 0 ? cell : undefined}
+                        style={isDropping ? ({ "--row": rowIdx } as React.CSSProperties) : undefined}
+                      />
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Sidebar - Player 2 */}
+        <div className={styles.sidebar} data-player="2" data-active={currentPlayer === 2}>
+          <div className={styles.metricCard}>
+            <div className={styles.metricLabel}>Player 2</div>
+            <div className={styles.metricValue}>{scores[2]}</div>
+            <div className={styles.metricSub}>Wins</div>
+          </div>
+          <div className={styles.metricCard}>
+            <div className={styles.metricValue}>{getPieceCount(2)}</div>
+            <div className={styles.metricSub}>Moves</div>
+          </div>
         </div>
       </div>
 
@@ -156,16 +189,6 @@ export default function Board() {
         <button className={styles.resetBtn} onClick={reset}>
           New Game
         </button>
-        <div className={styles.players}>
-          <div className={styles.playerTag} data-player="1">
-            <span className={styles.tagDot} />
-            Player 1
-          </div>
-          <div className={styles.playerTag} data-player="2">
-            <span className={styles.tagDot} />
-            Player 2
-          </div>
-        </div>
       </div>
     </div>
   );

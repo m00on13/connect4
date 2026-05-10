@@ -225,13 +225,109 @@
   to   { box-shadow: 0 0 24px var(--p2), 0 0 40px var(--p2-glow); transform: scale(1.1); }
 }
 
+/* ── Layout ── */
+.gameLayout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  width: min(900px, 95vw);
+  justify-content: center;
+}
+
+@media (max-width: 850px) {
+  .gameLayout {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  
+  .sidebar {
+    flex-direction: row !important;
+    width: 100% !important;
+    justify-content: center;
+    order: 2;
+  }
+
+  .boardArea {
+    order: 1;
+  }
+}
+
+.boardArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 140px;
+  padding-top: 2rem;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.sidebar[data-active="false"] {
+  opacity: 0.4;
+  transform: scale(0.95);
+  filter: grayscale(0.5);
+}
+
+.metricCard {
+  background: var(--board-bg);
+  border: 1px solid var(--board-border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  min-width: 100px;
+}
+
+.sidebar[data-player="1"][data-active="true"] .metricCard {
+  border-color: var(--p1);
+  box-shadow: 0 0 15px var(--p1-glow);
+}
+
+.sidebar[data-player="2"][data-active="true"] .metricCard {
+  border-color: var(--p2);
+  box-shadow: 0 0 15px var(--p2-glow);
+}
+
+.metricLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.metricValue {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--text);
+}
+
+.metricSub {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.sidebar[data-player="1"] .metricValue { color: var(--p1); }
+.sidebar[data-player="2"] .metricValue { color: var(--p2); }
+
 /* ── Controls ── */
 .controls {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  justify-content: center;
+  margin-top: 1rem;
 }
 
 .resetBtn {
@@ -240,41 +336,22 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0.55rem 1.4rem;
-  border: 2px solid var(--text-muted);
-  background: transparent;
+  padding: 0.6rem 1.8rem;
+  border: 2px solid var(--board-border);
+  background: var(--board-bg);
   color: var(--text);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .resetBtn:hover {
-  border-color: var(--text);
-  background: rgba(255,255,255,0.05);
+  border-color: var(--text-muted);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
 }
 
-.players {
-  display: flex;
-  gap: 1rem;
+.resetBtn:active {
+  transform: translateY(0);
 }
-
-.playerTag {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.tagDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.playerTag[data-player="1"] .tagDot { background: var(--p1); }
-.playerTag[data-player="2"] .tagDot { background: var(--p2); }
