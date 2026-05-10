@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #0d0d0f;
+  --board-bg: #1a1a20;
+  --board-border: #2e2e38;
+  --cell-bg: #141418;
+  --cell-hover: #1e1e26;
+  --hole-empty: #0a0a0d;
+
+  --p1: #ff3c5a;
+  --p1-glow: rgba(255, 60, 90, 0.45);
+  --p2: #ffc830;
+  --p2-glow: rgba(255, 200, 48, 0.45);
+
+  --text: #f0f0f2;
+  --text-muted: #5a5a70;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* subtle grid bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
