@@ -40,7 +40,3 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 This project is ready to be deployed on **Vercel**. 
 
 Simply push your code to a GitHub repository and import it into Vercel. No environment variables are required for the base game.
-
----
-
-Made with ❤️ by Antigravity
